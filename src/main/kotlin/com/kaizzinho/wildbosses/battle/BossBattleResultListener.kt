@@ -58,7 +58,7 @@ object BossBattleResultListener {
         revertMegaEvolution(entity)
         instance.currentLevelOverride = null
         BossPersistence.restoreRuntimeState(entity, instance.tier, instance.spawnedAtTick)
-        BossPersistence.requestCheckpoint(entity)
+        BossPersistence.ensurePersistent(entity)
         WildBosses.logger.info("[WildBosses] Restored Boss state after interrupted or non-victory battle for ${entity.pokemon.species.name}")
     }
 
@@ -80,7 +80,7 @@ object BossBattleResultListener {
                 BossHealthBarManager.end(bossEntity.uuid)
                 BossEnrageManager.stopTracking(bossEntity.uuid)
                 BossPersistence.restoreRuntimeState(bossEntity, bossInstance.tier, bossInstance.spawnedAtTick)
-                BossPersistence.requestCheckpoint(bossEntity)
+                BossPersistence.ensurePersistent(bossEntity)
 
                 val fleeingPlayer = event.battle.actors
                     .firstOrNull { it.type == ActorType.PLAYER } as? PlayerBattleActor
@@ -100,7 +100,7 @@ object BossBattleResultListener {
                     BossHealthBarManager.end(bossEntity.uuid)
                     BossEnrageManager.stopTracking(bossEntity.uuid)
                     BossPersistence.restoreRuntimeState(bossEntity, bossInstance.tier, bossInstance.spawnedAtTick)
-                    BossPersistence.requestCheckpoint(bossEntity)
+                    BossPersistence.ensurePersistent(bossEntity)
                 }
                 return@subscribe
             }
@@ -299,6 +299,5 @@ object BossBattleResultListener {
 
         server.scoreboard.removePlayerFromTeam(bossInstance.entityUuid.toString())
         BossRegistry.unregister(bossInstance.entityUuid)
-        BossPersistence.markChunkDirty(level, BlockPos.containing(pos))
     }
 }
